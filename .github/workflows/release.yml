@@ -126,8 +126,8 @@ jobs:
       - name: Get version info
         id: version
         run: |
-          VERSION_NAME=$(grep "versionName" app/build.gradle.kts | head -n 1 | sed -E "s/.*versionName = \"([^\"]+)\".*/\1/")
-          VERSION_CODE=$(grep "versionCode" app/build.gradle.kts | head -n 1 | sed -E "s/.*versionCode = ([0-9]+).*/\1/")
+          VERSION_NAME=$(grep -w "versionName" app/build.gradle.kts | head -n 1 | sed -E "s/.*versionName = \"([^\"]+)\".*/\1/")
+          VERSION_CODE=$(grep -w "versionCode" app/build.gradle.kts | head -n 1 | sed -E "s/.*versionCode = ([0-9]+).*/\1/")
           echo "version_name=$VERSION_NAME" >> $GITHUB_OUTPUT
           echo "version_code=$VERSION_CODE" >> $GITHUB_OUTPUT
           echo "Version: $VERSION_NAME ($VERSION_CODE)"
