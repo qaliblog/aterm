@@ -12,6 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.rk.components.compose.preferences.base.PreferenceGroup
 import com.rk.settings.Settings
 import com.qali.aterm.agent.utils.CommandAllowlist
+import com.qali.aterm.api.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,7 +68,7 @@ fun AgentSettings() {
                 // Gemini API Key Management for Picoclaw
                 PreferenceGroup(heading = "Picoclaw Gemini APIs") {
                     val providers = ApiProviderManager.getProviders()
-                    val geminiProvider = providers[ApiProviderType.GOOGLE] ?: com.qali.aterm.api.ApiProvider(ApiProviderType.GOOGLE)
+                    val geminiProvider = providers[ApiProviderType.GOOGLE] ?: ApiProvider(ApiProviderType.GOOGLE)
                     val apiKeys = geminiProvider.apiKeys
 
                     if (apiKeys.isEmpty()) {
@@ -77,7 +78,7 @@ fun AgentSettings() {
                             onClick = { /* This would ideally trigger the add key dialog from ApiProviderSettings */ }
                         )
                     } else {
-                        apiKeys.forEach { key ->
+                        for (key in apiKeys) {
                             SettingsCard(
                                 title = { Text(key.label.ifEmpty { "Gemini Key ${key.id.take(8)}" }) },
                                 description = { Text(if (key.isActive) "Active" else "Inactive") },

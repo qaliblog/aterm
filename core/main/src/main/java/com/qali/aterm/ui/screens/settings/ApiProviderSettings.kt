@@ -187,6 +187,7 @@ fun ApiProviderSettings() {
                     )
                 }
             }
+        }
         
         // API Keys Management (hide for BUILTIN_LOCAL)
         if (selectedProvider != ApiProviderType.BUILTIN_LOCAL) {
@@ -275,34 +276,6 @@ fun ApiProviderSettings() {
             )
         }
     }
-    
-    // Delete Key Dialog (only show for non-BUILTIN_LOCAL providers)
-    if (selectedProvider != ApiProviderType.BUILTIN_LOCAL) {
-        showDeleteKeyDialog?.let { key ->
-            AlertDialog(
-                onDismissRequest = { showDeleteKeyDialog = null },
-                title = { Text("Delete API Key?") },
-                text = { Text("Are you sure you want to delete this API key? This action cannot be undone.") },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            ApiProviderManager.removeApiKey(selectedProvider, key.id)
-                            providers = ApiProviderManager.getProviders()
-                            showDeleteKeyDialog = null
-                        }
-                    ) {
-                        Text("Delete", color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showDeleteKeyDialog = null }) {
-                        Text("Cancel")
-                    }
-                }
-            )
-        }
-    }
-}
     
     // Delete Key Dialog (only show for non-BUILTIN_LOCAL providers)
     if (selectedProvider != ApiProviderType.BUILTIN_LOCAL) {
