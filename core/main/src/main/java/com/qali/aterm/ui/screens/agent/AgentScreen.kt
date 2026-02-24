@@ -43,6 +43,7 @@ import com.qali.aterm.agent.client.AgentClient
 import com.qali.aterm.agent.client.AgentEvent
 import com.qali.aterm.agent.client.OllamaClient
 import com.qali.aterm.agent.ppe.CliBasedAgentClient
+import com.qali.aterm.agent.picoclaw.PicoclawAgentClient
 import com.qali.aterm.agent.tools.ToolResult
 import com.qali.aterm.agent.utils.AgentMemory
 import com.qali.aterm.agent.SystemInfoService
@@ -2421,6 +2422,15 @@ fun AgentScreen(
                                         try {
                                             android.util.Log.d("AgentScreen", "Creating stream, useOllama: $useOllama, useCliAgent: ${AgentService.isUsingCliAgent()}")
                                             val stream = when {
+                                                // Use PicoclawAgentClient if enabled
+                                                aiClient is PicoclawAgentClient -> {
+                                                    (aiClient as PicoclawAgentClient).sendMessage(
+                                                        userMessage = prompt,
+                                                        onChunk = { },
+                                                        onToolCall = { },
+                                                        onToolResult = { _, _ -> }
+                                                    )
+                                                }
                                                 // Use CliBasedAgentClient for all providers (including Ollama) - non-streaming flow
                                                 aiClient is CliBasedAgentClient -> {
                                                 (aiClient as CliBasedAgentClient).sendMessage(
@@ -3409,6 +3419,15 @@ fun AgentScreen(
                     }
                     
                     val stream = when {
+                        // Use PicoclawAgentClient if enabled
+                        aiClient is PicoclawAgentClient -> {
+                            (aiClient as PicoclawAgentClient).sendMessage(
+                                userMessage = "__CONTINUE__",
+                                onChunk = { },
+                                onToolCall = { },
+                                onToolResult = { _, _ -> }
+                            )
+                        }
                         // Use CliBasedAgentClient for all providers (including Ollama) - non-streaming flow
                         aiClient is CliBasedAgentClient -> {
                             (aiClient as CliBasedAgentClient).sendMessage(
