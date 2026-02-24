@@ -18,6 +18,7 @@ import com.qali.aterm.agent.utils.CommandAllowlist
 fun AgentSettings() {
     var useApiSearch by remember { mutableStateOf(Settings.use_api_search) }
     var recursiveCurls by remember { mutableStateOf(Settings.custom_search_recursive_curls) }
+    var usePicoclaw by remember { mutableStateOf(Settings.use_picoclaw) }
     
     // Command Allowlist state
     val context = LocalContext.current
@@ -27,6 +28,77 @@ fun AgentSettings() {
     var showResetDialog by remember { mutableStateOf(false) }
     
     PreferenceGroup(heading = "Agent Settings") {
+        // Picoclaw Integration
+        PreferenceGroup(heading = "Picoclaw Integration") {
+            SettingsCard(
+                title = { Text("Use Picoclaw Agent") },
+                description = {
+                    Text("Use Picoclaw (Go binary) as the primary agent. Supports API key rotation and offline models.")
+                },
+                startWidget = {
+                    Switch(
+                        checked = usePicoclaw,
+                        onCheckedChange = {
+                            usePicoclaw = it
+                            Settings.use_picoclaw = it
+                        }
+                    )
+                },
+                onClick = {
+                    usePicoclaw = !usePicoclaw
+                    Settings.use_picoclaw = usePicoclaw
+                }
+            )
+
+            if (usePicoclaw) {
+                SettingsCard(
+                    title = { Text("Picoclaw Configuration") },
+                    description = {
+                        Text("Picoclaw configuration is automatically generated from your API Provider settings (~/.picoclaw/config.json).")
+                    },
+                    startWidget = {
+                        Icon(Icons.Default.Settings, contentDescription = null)
+                    },
+                    onClick = {
+                        // In a future update, this could open a raw JSON editor
+                    }
+                )
+
+                // Gemini API Key Management for Picoclaw
+                PreferenceGroup(heading = "Picoclaw Gemini APIs") {
+                    val providers = ApiProviderManager.getProviders()
+                    val geminiProvider = providers[ApiProviderType.GOOGLE] ?: com.qali.aterm.api.ApiProvider(ApiProviderType.GOOGLE)
+                    val apiKeys = geminiProvider.apiKeys
+
+                    if (apiKeys.isEmpty()) {
+                        SettingsCard(
+                            title = { Text("No Gemini keys configured") },
+                            description = { Text("Picoclaw works best with multiple Gemini keys for rotation. Tap to add.") },
+                            onClick = { /* This would ideally trigger the add key dialog from ApiProviderSettings */ }
+                        )
+                    } else {
+                        apiKeys.forEach { key ->
+                            SettingsCard(
+                                title = { Text(key.label.ifEmpty { "Gemini Key ${key.id.take(8)}" }) },
+                                description = { Text(if (key.isActive) "Active" else "Inactive") },
+                                startWidget = {
+                                    Icon(Icons.Default.VpnKey, contentDescription = null)
+                                },
+                                onClick = { /* View details */ }
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = "Manage all keys in 'API Provider Settings'",
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(16.dp),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
+
         SettingsCard(
             title = { Text("Use API Search") },
             description = { 

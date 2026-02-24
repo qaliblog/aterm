@@ -259,7 +259,11 @@ fun TerminalScreen(
     navController: NavController
 ) {
     val context = LocalContext.current
-    val isDarkMode = isSystemInDarkTheme()
+    val isDarkMode = when (Settings.default_night_mode) {
+        androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES -> true
+        androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO -> false
+        else -> isSystemInDarkTheme()
+    }
     val scope = rememberCoroutineScope()
     val keyboardController = LocalSoftwareKeyboardController.current
     

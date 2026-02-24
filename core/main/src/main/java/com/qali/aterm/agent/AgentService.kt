@@ -5,6 +5,7 @@ import com.qali.aterm.agent.client.AgentClient
 import com.qali.aterm.agent.client.AgentEvent
 import com.qali.aterm.agent.client.OllamaClient
 import com.qali.aterm.agent.ppe.CliBasedAgentClient
+import com.qali.aterm.agent.picoclaw.PicoclawAgentClient
 import com.qali.aterm.agent.debug.DebugLogger
 import com.qali.aterm.agent.tools.*
 import com.qali.aterm.agent.tools.IntelligentErrorAnalysisTool
@@ -20,6 +21,7 @@ import java.io.File
 object AgentService {
     private var client: AgentClient? = null
     private var cliClient: CliBasedAgentClient? = null
+    private var picoclawClient: PicoclawAgentClient? = null
     private var ollamaClient: OllamaClient? = null
     private var useOllama: Boolean = false
     private var useCliAgent: Boolean = true // Use CLI-based agent by default
@@ -28,6 +30,8 @@ object AgentService {
     private var currentOllamaModel: String? = null
     
     fun initialize(workspaceRoot: String = alpineDir().absolutePath, useOllama: Boolean = false, ollamaUrl: String = "http://localhost:11434", ollamaModel: String = "llama3.2", sessionId: String? = null, mainActivity: MainActivity? = null): Any {
+        val usePicoclaw = com.rk.settings.Settings.use_picoclaw
+
         // Initialize debug logger (console-only; disable file logging to avoid .aterm files)
         DebugLogger.initialize(
             logLevel = DebugLogger.LogLevel.INFO,
@@ -53,6 +57,15 @@ object AgentService {
             "ollama_model" to (ollamaModel.takeIf { useOllama } ?: "none")
         ))
         
+        if (usePicoclaw) {
+            if (picoclawClient == null || workspaceChanged) {
+                // In a real app, the binary would be extracted to a known location
+                val binaryPath = File(com.rk.libcommons.application!!.filesDir, "picoclaw").absolutePath
+                picoclawClient = PicoclawAgentClient(workspaceRoot, binaryPath)
+            }
+            return picoclawClient!!
+        }
+
         if (useOllama) {
             // Use CLI-based agent for Ollama too (non-streaming flow)
             if (useCliAgent) {
@@ -187,9 +200,11 @@ object AgentService {
     
     fun getClient(): AgentClient? = client
     fun getCliClient(): CliBasedAgentClient? = cliClient
+    fun getPicoclawClient(): PicoclawAgentClient? = picoclawClient
     fun getOllamaClient(): OllamaClient? = ollamaClient
     fun isUsingOllama(): Boolean = useOllama
     fun isUsingCliAgent(): Boolean = useCliAgent
+    fun isUsingPicoclaw(): Boolean = com.rk.settings.Settings.use_picoclaw
     fun getWorkspaceRoot(): String = currentWorkspaceRoot
     
     /**
@@ -197,6 +212,7 @@ object AgentService {
      */
     fun getActiveClient(): Any? {
         return when {
+            isUsingPicoclaw() -> picoclawClient
             useOllama -> ollamaClient
             useCliAgent -> cliClient
             else -> client

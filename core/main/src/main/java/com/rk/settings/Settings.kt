@@ -113,6 +113,10 @@ object Settings {
         get() = Preference.getInt(key = "custom_search_recursive_curls", default = 3)
         set(value) = Preference.setInt(key = "custom_search_recursive_curls", value.coerceIn(1, 8))
 
+    var use_picoclaw
+        get() = Preference.getBoolean(key = "use_picoclaw", default = false)
+        set(value) = Preference.setBoolean(key = "use_picoclaw", value)
+
 }
 
 object Preference {
